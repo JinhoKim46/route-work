@@ -1,6 +1,6 @@
 ---
 name: route-work
-description: Sizes and routes coding work in a repository: a request to build, change, fix or plan something, or an issue reference ("fix #12"), unless the user named a planning skill. Use it even when the request sounds small, because sizing is this skill's job, and again at a phase boundary when the work proves bigger or smaller. Not for questions, code review, deploys or reading data.
+description: 'Sizes and routes coding work in a repository: a request to build, change, fix or plan something, or an issue reference ("fix #12"), unless the user named a planning skill. Use it even when the request sounds small, because sizing is this skill''s job, and again at a phase boundary when the work proves bigger or smaller. Not for questions, code review, deploys or reading data.'
 ---
 
 # Route work
@@ -74,7 +74,7 @@ Keep grilling → spec → tickets in **one unbroken context**.
 
 The build is done by this session, by `Agent` with `subagent_type: "general-purpose"`, or by a `Workflow` when the user has opted into multi-agent orchestration. From **Medium** up, build with `tdd` at the seams `to-spec` already agreed with the user, so `tdd`'s own seam question is already answered. For **Trivial / Small**, the `tdd` skill is more process than the change needs: write the test first in the project's usual style when behaviour changes (a bug, a rule, a calculation); text or style changes need no new test.
 
-- **Trivial / Small / Medium**: build here, or hand the spec issue to one general-purpose agent with `model: "sonnet"` (see Models). A brief for an agent names the exact input, the expected result and the acceptance criteria.
+- **Trivial / Small / Medium**: build here, or hand the spec issue to one general-purpose agent with `model: "sonnet"`, `effort: "high"` (see Models). A brief for an agent names the exact input, the expected result and the acceptance criteria.
 - **Large**: one fresh context, branch and PR per ticket ([`LARGE.md`](LARGE.md)).
 
 Each change: its own branch and worktree (the project's worktree rule if it has one; otherwise `Agent` with `isolation: "worktree"`) → tests first → the project's lint and test commands, reading the output → review → a PR.
@@ -89,31 +89,40 @@ Each change: its own branch and worktree (the project's worktree rule if it has 
 
 ## Models
 
-Set `model` on every `Agent` call and every `agent()` in a `Workflow`. Never leave it to inherit the session model (Opus). The session (Opus) keeps judgment and verification.
+Set `model` and `effort` on every `Agent` call, and on every `agent()` in a `Workflow` where it accepts them. Never leave a subagent to inherit the session model. Four tiers (owner's decision 2026-11-30):
 
-| Route / step | Model | Why |
+| Tier | Model · effort | Work |
 |---|---|---|
-| Locate modules or symbols (Explore) | Haiku | Mechanical search |
-| Multi-file search with a summary | Sonnet | Standard work |
-| Sizing (Trivial to Fog) | Opus | The sizing signals are the routing decision |
-| Trivial change | Opus, direct | Delegating a one-line change costs more |
-| grilling, grill-with-docs, to-spec, codebase-design | Opus | Design trade-offs and decisions |
-| to-tickets, wayfinder, retro, writing-for-agents | Opus | Breakdown, dependency and environment judgment |
-| Build from an agreed spec, tests | Sonnet | Well-specified change |
-| Lint, test run, `git diff --check` | Haiku | Mechanical, read the output |
-| PR body draft | Sonnet, checked by Opus | The decision list must be accurate |
-| code-review, ordinary scope | Sonnet runs, Opus verifies findings | Standard review, Opus adopts findings |
-| code-review, auth, permissions, personal data, money, schema | Opus | Security and money need deep reasoning |
-| Research legwork | Sonnet collects, Opus concludes | Collection is mechanical |
-| Bug reproduction test | Sonnet | Cause is confirmed before the test is written |
-| Root cause across systems | Opus | Deep reasoning |
-| Bug fix | Sonnet (Opus when security-related) | Failing test specifies the change |
-| prototype | Sonnet | Throwaway code |
-| handoff | Sonnet | State summary |
-| wait-what | Opus | Diagnosing why a message did not land |
-| to-questionnaire, wizard | Sonnet drafts, Opus reviews | Questions for the human must be right |
+| Simple | Haiku · high | Mechanical, checkable work: locating, listing, counting, running and reading lint or tests |
+| Coding | Sonnet · high | Implementing, tests, running a review, collecting research, drafts |
+| Spec | Opus · medium | Specs, design and breakdown, security and money review, root cause across systems |
+| Advice | Fable · medium | Verifying another agent's result, advising on a design or decision. Fable unavailable or out of usage: Opus · medium |
 
-If a Sonnet or Haiku result is wrong, thin or unsure, escalate one tier. Do not retry the same model.
+If Haiku rejects `effort`, omit it for Haiku rather than skipping the call. Steps marked "session" below are done by this session itself, on the model the user chose; the table does not change them.
+
+| Route / step | Tier | Why |
+|---|---|---|
+| Locate modules or symbols (Explore) | Simple | Mechanical search |
+| Multi-file search with a summary | Coding | Standard work |
+| Sizing (Trivial to Fog) | Session | The sizing signals are the routing decision |
+| Trivial change | Session, direct | Delegating a one-line change costs more |
+| grilling, grill-with-docs, to-spec, codebase-design | Session, or Spec when delegated | Design trade-offs and decisions |
+| to-tickets, wayfinder, retro, writing-for-agents | Session, or Spec when delegated | Breakdown, dependency and environment judgment |
+| Build from an agreed spec, tests | Coding | Well-specified change |
+| Lint, test run, `git diff --check` | Simple | Mechanical, read the output |
+| PR body draft | Coding, checked by Advice | The decision list must be accurate |
+| code-review, ordinary scope | Coding runs, Advice verifies findings | Standard review, the session adopts verified findings |
+| code-review, auth, permissions, personal data, money, schema | Spec | Security and money need deep reasoning |
+| Research legwork | Coding collects, Advice concludes | Collection is mechanical |
+| Bug reproduction test | Coding | Cause is confirmed before the test is written |
+| Root cause across systems | Spec | Deep reasoning |
+| Bug fix | Coding (Spec when security-related) | Failing test specifies the change |
+| prototype | Coding | Throwaway code |
+| handoff | Coding | State summary |
+| wait-what | Advice | Diagnosing why a message did not land |
+| to-questionnaire, wizard | Coding drafts, Advice reviews | Questions for the human must be right |
+
+If a Simple or Coding result is wrong, thin or unsure, escalate one tier. Do not retry the same model. The session still checks every delegated result before it reaches the user.
 
 ## Finish
 
